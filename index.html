@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>도덕 탐험대! 4개의 마음 보석을 찾아라</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Canvas for Confetti Effects -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <span class="logo-emoji">🌟</span>
+        <h1 class="logo-text">도덕 탐험대! <span>4개의 마음 보석을 찾아라</span></h1>
+      </div>
+      <div class="header-controls">
+        <button id="btn-reset" class="btn-icon" title="처음부터 다시 하기">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          초기화
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- ==================== SCREEN 1: ADVENTURE MAP ==================== -->
+      <section id="screen-map" class="game-screen active">
+        <div class="map-intro">
+          <h2>반가워요, 도덕 탐험대원님! 🗺️</h2>
+          <p>도덕 섬의 4개 지역을 탐험하며 <strong>자신감, 성실, 행복, 지혜</strong>의 마음 보석을 모아보세요.<br>모든 보석을 모으면 명예로운 <strong>도덕 탐험왕 인증서</strong>를 받을 수 있습니다!</p>
+        </div>
+
+        <!-- Interactive Map Container -->
+        <div class="map-container">
+          <div class="map-background"></div>
+          
+          <!-- Path SVG lines for animation -->
+          <svg class="map-path-svg" viewBox="0 0 800 400" preserveAspectRatio="none">
+            <path id="map-road" d="M 120 300 Q 250 150 400 300 T 680 150" fill="none" stroke="#ddd" stroke-width="8" stroke-dasharray="12 8" />
+            <path id="map-road-active" d="M 120 300 Q 250 150 400 300 T 680 150" fill="none" stroke="var(--primary-color)" stroke-width="8" stroke-dasharray="12 8" stroke-dashoffset="0" class="active-path" />
+          </svg>
+
+          <!-- Character Avatar on Map -->
+          <div id="explorer-avatar" class="explorer-avatar">🚶‍♂️</div>
+
+          <!-- Map Nodes (Stops) -->
+          <!-- Node 1: Confidence -->
+          <div class="map-node node-unlocked" id="node-confidence" style="left: 120px; top: 300px;" data-chapter="1">
+            <div class="node-icon">🌟</div>
+            <div class="node-label">1단원: 자신감 보석</div>
+            <div class="node-status">탐험 가능</div>
+          </div>
+
+          <!-- Node 2: Diligence -->
+          <div class="map-node node-locked" id="node-diligence" style="left: 310px; top: 190px;" data-chapter="2">
+            <div class="node-icon">💎</div>
+            <div class="node-label">2단원: 성실 보석</div>
+            <div class="node-status">잠김 🔒</div>
+          </div>
+
+          <!-- Node 3: Happiness -->
+          <div class="map-node node-locked" id="node-happiness" style="left: 490px; top: 290px;" data-chapter="3">
+            <div class="node-icon">❤️</div>
+            <div class="node-label">3단원: 행복 보석</div>
+            <div class="node-status">잠김 🔒</div>
+          </div>
+
+          <!-- Node 4: Wisdom -->
+          <div class="map-node node-locked" id="node-wisdom" style="left: 680px; top: 150px;" data-chapter="4">
+            <div class="node-icon">🤖</div>
+            <div class="node-label">4단원: 지혜 보석</div>
+            <div class="node-status">잠김 🔒</div>
+          </div>
+        </div>
+
+        <div class="map-footer">
+          <button id="btn-goto-certificate" class="btn btn-primary btn-large btn-locked" disabled>
+            🏆 도덕 탐험왕 인증서 받기
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: CONFIDENCE GEM (CH 1) ==================== -->
+      <section id="screen-confidence" class="game-screen">
+        <div class="chapter-header theme-confidence">
+          <div class="chapter-title-wrapper">
+            <span class="chapter-badge">1단원</span>
+            <h2>자신감 보석 찾기 🌟</h2>
+          </div>
+          <button class="btn btn-secondary btn-home">지도보기</button>
+        </div>
+
+        <!-- Step 1: Strength Treasure Hunt -->
+        <div id="confidence-step1" class="mission-step active">
+          <div class="mission-info">
+            <h3>활동 ① : 나의 장점 보물찾기 🔍</h3>
+            <p>화면에 둥둥 떠다니는 비눗방울을 클릭해서 터뜨려 보세요! 나에게 어울리는 <strong>멋진 장점 3가지</strong>를 찾아 모아보세요.</p>
+          </div>
+          <div class="bubble-area-wrapper">
+            <div id="bubble-container" class="bubble-container"></div>
+          </div>
+          <div class="my-strengths-box">
+            <h4>내가 찾은 장점 보물함 (<span id="selected-strength-count">0</span>/3)</h4>
+            <div id="selected-strengths" class="selected-strengths-list">
+              <span class="placeholder-text">장점 보물을 터치해 담아보세요!</span>
+            </div>
+          </div>
+          <div class="step-footer">
+            <button id="btn-confidence-to-step2" class="btn btn-primary" disabled>자기소개 만화 완성하기 ➡️</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Self-Introduction Cartoon -->
+        <div id="confidence-step2" class="mission-step">
+          <div class="mission-info">
+            <h3>활동 ② : 자신감 만화 완성하기 🎨</h3>
+            <p>나의 이름과 어울리는 말풍선을 넣어 "자신감 넘치는 내 모습"의 한 컷 만화를 완성하고 보석을 획득해 보세요!</p>
+          </div>
+          <div class="cartoon-editor">
+            <!-- Cartoon Canvas/Frame -->
+            <div class="cartoon-canvas">
+              <div class="cartoon-panel-grid">
+                <!-- Panel 1 -->
+                <div class="cartoon-panel">
+                  <div class="panel-num">1</div>
+                  <div class="panel-img-placeholder character-stand"></div>
+                  <div class="speech-bubble">
+                    안녕! 내 이름은 
+                    <input type="text" id="cartoon-input-name" placeholder="이름 입력" maxlength="5">이야!
+                  </div>
+                </div>
+                <!-- Panel 2 -->
+                <div class="cartoon-panel">
+                  <div class="panel-num">2</div>
+                  <div class="panel-img-placeholder character-action"></div>
+                  <div class="speech-bubble">
+                    내가 평소에 흥미를 느끼고 즐겨하는 일은 
+                    <input type="text" id="cartoon-input-hobby" placeholder="예: 축구, 독서, 그림 그리기" maxlength="12">이야!
+                  </div>
+                </div>
+                <!-- Panel 3 -->
+                <div class="cartoon-panel">
+                  <div class="panel-num">3</div>
+                  <div class="panel-img-placeholder character-proud"></div>
+                  <div class="speech-bubble text-small">
+                    나에게는 이런 멋진 장점 보물들이 있어! 
+                    <div id="cartoon-strengths-list" class="cartoon-inline-strengths">...</div>
+                  </div>
+                </div>
+                <!-- Panel 4 -->
+                <div class="cartoon-panel">
+                  <div class="panel-num">4</div>
+                  <div class="panel-img-placeholder character-happy">
+                    <div class="face-expression smile"></div>
+                  </div>
+                  <div class="speech-bubble">
+                    앞으로도 내 장점을 잘 발휘해서, 
+                    <select id="cartoon-select-resolution">
+                      <option value="언제나 용기를 내어 도전하는">언제나 용기를 내어 도전하는</option>
+                      <option value="친구를 배려하고 먼저 다가가는">친구를 배려하고 먼저 다가가는</option>
+                      <option value="끝까지 포기하지 않고 노력하는">끝까지 포기하지 않고 노력하는</option>
+                      <option value="스스로 생각하고 씩씩하게 결정하는">스스로 생각하고 씩씩하게 결정하는</option>
+                    </select> 사람이 될 거야!
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Editor Options -->
+            <div class="cartoon-options">
+              <h4>나만의 캐릭터 꾸미기</h4>
+              <div class="form-group">
+                <label>캐릭터 표정 고르기</label>
+                <div class="avatar-expression-selectors">
+                  <button class="expression-btn active" data-exp="smile">😊 미소</button>
+                  <button class="expression-btn" data-exp="wink">😉 윙크</button>
+                  <button class="expression-btn" data-exp="excited">😆 신남</button>
+                  <button class="expression-btn" data-exp="smart">😎 당당</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-footer">
+            <button id="btn-confidence-complete" class="btn btn-success">🌟 자신감 보석 받기!</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: DILIGENCE GEM (CH 2) ==================== -->
+      <section id="screen-diligence" class="game-screen">
+        <div class="chapter-header theme-diligence">
+          <div class="chapter-title-wrapper">
+            <span class="chapter-badge">2단원</span>
+            <h2>성실 보석 찾기 💎</h2>
+          </div>
+          <button class="btn btn-secondary btn-home">지도보기</button>
+        </div>
+
+        <!-- Step 1: Diligence Mission Cards -->
+        <div id="diligence-step1" class="mission-step active">
+          <div class="mission-info">
+            <h3>활동 ① : 성실 미션 매칭 카드 🎴</h3>
+            <p>우리가 일상에서 실천할 수 있는 <strong>성실한 행동</strong>과 그에 따라 찾아오는 <strong>기분 좋은 결과</strong>를 짝지어 매칭해 보세요.</p>
+          </div>
+          <div class="card-matching-container">
+            <div id="diligence-cards-grid" class="cards-grid"></div>
+          </div>
+          <div class="step-footer">
+            <button id="btn-diligence-to-step2" class="btn btn-primary" disabled>하루 계획 완성하기 ➡️</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Daily Schedule Planner -->
+        <div id="diligence-step2" class="mission-step">
+          <div class="mission-info">
+            <h3>활동 ② : 성실한 하루 계획표 채우기 ⏰</h3>
+            <p>성실하고 규칙적인 하루를 계획해 보아요. 아래의 일과 카드를 알맞은 시간대에 드래그하거나 클릭하여 계획표를 완성하세요!</p>
+          </div>
+          
+          <div class="planner-layout">
+            <!-- Available tasks pool -->
+            <div class="tasks-pool-box">
+              <h4>나의 일과 조각들</h4>
+              <div id="tasks-pool" class="tasks-pool">
+                <!-- Draggable elements generated via JS -->
+              </div>
+            </div>
+
+            <!-- Schedule blocks -->
+            <div class="schedule-slots-container">
+              <h4>하루 일정표</h4>
+              <div class="schedule-timeline">
+                <div class="timeline-slot" data-time="morning">
+                  <div class="slot-time-label">🌅 아침 (07:00 ~ 09:00)</div>
+                  <div class="slot-dropzone" id="slot-morning"></div>
+                </div>
+                <div class="timeline-slot" data-time="afternoon-1">
+                  <div class="slot-time-label">🏫 오전/낮 (09:00 ~ 15:00)</div>
+                  <div class="slot-dropzone" id="slot-afternoon-1"></div>
+                </div>
+                <div class="timeline-slot" data-time="afternoon-2">
+                  <div class="slot-time-label">🚴 오후 (15:00 ~ 18:00)</div>
+                  <div class="slot-dropzone" id="slot-afternoon-2"></div>
+                </div>
+                <div class="timeline-slot" data-time="evening">
+                  <div class="slot-time-label">🌙 저녁 (18:00 ~ 21:00)</div>
+                  <div class="slot-dropzone" id="slot-evening"></div>
+                </div>
+                <div class="timeline-slot" data-time="night">
+                  <div class="slot-time-label">🛌 밤/꿈나라 (21:00 ~ 다음날 기상)</div>
+                  <div class="slot-dropzone" id="slot-night"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-footer">
+            <button id="btn-diligence-complete" class="btn btn-success">💎 성실 보석 받기!</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: HAPPINESS GEM (CH 3) ==================== -->
+      <section id="screen-happiness" class="game-screen">
+        <div class="chapter-header theme-happiness">
+          <div class="chapter-title-wrapper">
+            <span class="chapter-badge">3단원</span>
+            <h2>행복 보석 찾기 ❤️</h2>
+          </div>
+          <button class="btn btn-secondary btn-home">지도보기</button>
+        </div>
+
+        <!-- Step 1: Thank You Letter -->
+        <div id="screen-happiness-step1" class="mission-step active">
+          <div class="mission-info">
+            <h3>활동 ① : 가족 감사 편지 쓰기 ✉️</h3>
+            <p>나를 사랑해 주는 가족에게 고마운 마음을 전해 보아요. 편지지와 받는 사람을 정하고 감사의 글을 적어보세요.</p>
+          </div>
+
+          <div class="letter-creator-layout">
+            <!-- Configurations -->
+            <div class="letter-config-panel">
+              <div class="form-group">
+                <label>1. 편지지 디자인 선택</label>
+                <div class="letter-theme-selectors">
+                  <button class="theme-select-btn active" data-theme="sunset" style="background: linear-gradient(135deg, #ffedd5, #fed7aa);">🌅 따뜻한 노을</button>
+                  <button class="theme-select-btn" data-theme="forest" style="background: linear-gradient(135deg, #ccfbf1, #99f6e4);">🌿 싱그러운 숲</button>
+                  <button class="theme-select-btn" data-theme="strawberry" style="background: linear-gradient(135deg, #ffe4e6, #fecdd3);">🍓 달콤 딸기</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="letter-recipient">2. 누구에게 보낼까요?</label>
+                <select id="letter-recipient" class="form-control">
+                  <option value="사랑하는 엄마께">사랑하는 엄마께 👩</option>
+                  <option value="든든한 아빠께">든든한 아빠께 👨</option>
+                  <option value="다정한 할머니/할아버지께">다정한 할머니/할아버지께 👵👴</option>
+                  <option value="귀여운 형/누나/동생에게">귀여운 형/누나/동생에게 👦👧</option>
+                  <option value="기타">직접 입력</option>
+                </select>
+                <input type="text" id="letter-recipient-custom" class="form-control hidden" placeholder="예: 이모께, 삼촌께" style="margin-top: 10px;">
+              </div>
+
+              <div class="form-group">
+                <label>3. 마음에 와닿는 감사 카드 선택 (클릭 시 편지에 자동 입력)</label>
+                <div class="preset-phrases">
+                  <button class="phrase-btn">언제나 맛있는 밥을 준비해 주셔서 감사해요.</button>
+                  <button class="phrase-btn">제가 속상할 때 따뜻하게 안아 주셔서 힘이 나요.</button>
+                  <button class="phrase-btn">늦게까지 저랑 재미있게 놀아 주셔서 행복해요.</button>
+                  <button class="phrase-btn">항상 저를 믿고 응원해 주셔서 큰 용기가 생겨요.</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>4. 어울리는 스탬프 찍기</label>
+                <div class="stamp-selectors">
+                  <button class="stamp-btn active" data-stamp="💝">💝 사랑</button>
+                  <button class="stamp-btn" data-stamp="👍">👍 최고</button>
+                  <button class="stamp-btn" data-stamp="🌸">🌸 고마움</button>
+                  <button class="stamp-btn" data-stamp="🌟">🌟 빛남</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Letter Display Preview -->
+            <div class="letter-preview-container">
+              <div id="letter-sheet" class="letter-sheet sunset">
+                <div class="letter-header-to" id="preview-to">사랑하는 엄마께,</div>
+                <textarea id="letter-content" class="letter-content" placeholder="이곳에 가족을 향한 감사의 말을 정성껏 작성해 주세요..."></textarea>
+                <div class="letter-footer-stamp" id="preview-stamp">💝</div>
+                <div class="letter-footer-from" id="preview-from">행복한 탐험대원 드림</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-footer">
+            <button id="btn-happiness-to-step2" class="btn btn-primary">행복 나무 가꾸기 ➡️</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Happiness Tree -->
+        <div id="screen-happiness-step2" class="mission-step">
+          <div class="mission-info">
+            <h3>활동 ② : 무럭무럭 행복 나무 만들기 🌳</h3>
+            <p>나를 미소 짓게 하고 기쁘게 만들었던 일상 속 <strong>행복 단어</strong>들을 선택해 나무에 띄워 보내세요. 나무가 무럭무럭 자라나 예쁜 과일을 맺습니다!</p>
+          </div>
+
+          <div class="tree-layout">
+            <div class="tree-canvas-box">
+              <svg id="happiness-tree-svg" class="tree-svg" viewBox="0 0 500 450">
+                <!-- Static beautiful trunk & branch outline -->
+                <path d="M 230 430 L 230 350 Q 220 280 180 230 Q 150 190 120 180 M 230 350 Q 250 280 290 220 Q 330 160 380 150 M 230 390 L 270 390 Q 310 390 330 340 M 245 430 L 255 330 Q 255 240 245 150 M 245 220 Q 210 160 170 140" fill="none" stroke="#78350f" stroke-width="12" stroke-linecap="round" />
+                <path d="M 230 430 L 230 350 Q 220 280 180 230 Q 150 190 120 180 M 230 350 Q 250 280 290 220 Q 330 160 380 150 M 245 430 L 255 330 Q 255 240 245 150" fill="none" stroke="#92400e" stroke-width="6" stroke-linecap="round" />
+                <!-- Tree base -->
+                <ellipse cx="250" cy="425" rx="80" ry="12" fill="#d9f99d" />
+                <!-- Dynamic leaves/fruits will append here -->
+                <g id="tree-active-elements"></g>
+              </svg>
+              <!-- Info overlay -->
+              <div class="tree-water-info">필요한 행복 열매: <span id="tree-fruits-count">0</span> / 4</div>
+            </div>
+
+            <div class="fruits-palette-box">
+              <h4>내 삶의 행복 열매들 (클릭하여 나무에 달아주세요)</h4>
+              <div class="fruits-grid" id="fruits-palette">
+                <button class="fruit-item-btn" data-fruit="🌸 칭찬 들었을 때">🌸 따뜻한 칭찬</button>
+                <button class="fruit-item-btn" data-fruit="🥘 맛있는 밥 먹기">🥘 맛있는 음식</button>
+                <button class="fruit-item-btn" data-fruit="🎮 친구들과 놀기">🎮 친구들과의 게임</button>
+                <button class="fruit-item-btn" data-fruit="☀️ 상쾌한 아침 등교">☀️ 눈부신 아침 햇살</button>
+                <button class="fruit-item-btn" data-fruit="🐶 귀여운 동물 보기">🐶 귀여운 동물들</button>
+                <button class="fruit-item-btn" data-fruit="📚 책속 재미난 모험">📚 책 읽는 몰입감</button>
+                <button class="fruit-item-btn" data-fruit="🏃 신나는 운동/뜀박질">🏃 땀 흘려 달리기</button>
+                <button class="fruit-item-btn" data-fruit="🏠 가족과의 포옹">🏠 우리 가족 품</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-footer">
+            <button id="btn-happiness-complete" class="btn btn-success" disabled>❤️ 행복 보석 받기!</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 5: WISDOM GEM (CH 4) ==================== -->
+      <section id="screen-wisdom" class="game-screen">
+        <div class="chapter-header theme-wisdom">
+          <div class="chapter-title-wrapper">
+            <span class="chapter-badge">4단원</span>
+            <h2>지혜 보석 찾기 🤖</h2>
+          </div>
+          <button class="btn btn-secondary btn-home">지도보기</button>
+        </div>
+
+        <!-- Step 1: AI vs Human Categorization -->
+        <div id="screen-wisdom-step1" class="mission-step active">
+          <div class="mission-info">
+            <h3>활동 ① : AI와 사람 비교하기 ⚖️</h3>
+            <p>미래 사회의 주인공으로서 인공지능(AI)의 장점과 인간만이 가진 특별한 점(도덕성/감정)을 구분해 보세요. 카드를 알맞은 곳에 넣어주세요.</p>
+          </div>
+
+          <div class="compare-game-layout">
+            <div class="card-to-sort-area">
+              <div id="wisdom-card-container">
+                <!-- Dynamic card showing the trait to sort -->
+              </div>
+            </div>
+
+            <div class="drop-targets-container">
+              <!-- AI Bucket -->
+              <div class="drop-bucket" id="bucket-ai" data-target="ai">
+                <div class="bucket-header">🤖 AI (인공지능)</div>
+                <div class="bucket-desc">대용량 계산, 정보 정리 등</div>
+                <div class="bucket-list"></div>
+              </div>
+
+              <!-- Both Bucket -->
+              <div class="drop-bucket" id="bucket-both" data-target="both">
+                <div class="bucket-header">🔄 둘 다 (공통)</div>
+                <div class="bucket-desc">지속적인 학습, 문제 해결</div>
+                <div class="bucket-list"></div>
+              </div>
+
+              <!-- Human Bucket -->
+              <div class="drop-bucket" id="bucket-human" data-target="human">
+                <div class="bucket-header">👩 사람 (인간)</div>
+                <div class="bucket-desc">도덕적 판단, 감정적 공감</div>
+                <div class="bucket-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-footer">
+            <button id="btn-wisdom-to-step2" class="btn btn-primary" disabled>AI 윤리 퀴즈 풀기 ➡️</button>
+          </div>
+        </div>
+
+        <!-- Step 2: AI Ethics Quiz -->
+        <div id="screen-wisdom-step2" class="mission-step">
+          <div class="mission-info">
+            <h3>활동 ② : 올바른 인공지능(AI) 사용을 위한 윤리 퀴즈 📚</h3>
+            <p>AI를 건강하게 다루는 도덕적 지혜를 가져봅시다. 제시된 질문을 읽고 옳은 결정을 선택하세요.</p>
+          </div>
+
+          <div class="quiz-container">
+            <div class="quiz-progress-bar">
+              <div class="progress-fill" id="quiz-progress-fill" style="width: 33%"></div>
+            </div>
+            
+            <div class="quiz-card" id="quiz-card">
+              <div class="quiz-num">질문 <span id="quiz-current-num">1</span> / 3</div>
+              <div class="quiz-question" id="quiz-question-text">퀴즈 로딩 중...</div>
+              
+              <div class="quiz-options-list" id="quiz-options">
+                <!-- Option buttons generated dynamically -->
+              </div>
+            </div>
+
+            <!-- Quiz Overlay Feedback -->
+            <div id="quiz-feedback" class="quiz-feedback hidden">
+              <div class="feedback-icon" id="quiz-feedback-icon">⭕</div>
+              <div class="feedback-title" id="quiz-feedback-title">정답입니다!</div>
+              <div class="feedback-explanation" id="quiz-feedback-explanation">설명글이 나옵니다.</div>
+              <button id="btn-quiz-next" class="btn btn-primary">다음 문제 ➡️</button>
+            </div>
+          </div>
+
+          <div class="step-footer">
+            <button id="btn-wisdom-complete" class="btn btn-success" disabled>🤖 지혜 보석 받기!</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation / Inventory Bar -->
+    <footer class="app-footer-nav">
+      <div class="inventory-title">나의 마음 보석 가방 🎒</div>
+      <div class="inventory-gems">
+        <!-- Gem 1 -->
+        <div class="gem-slot" id="slot-gem-confidence" data-gem="confidence">
+          <div class="gem-symbol grayscale">🌟</div>
+          <div class="gem-name">자신감 보석</div>
+        </div>
+        <!-- Gem 2 -->
+        <div class="gem-slot" id="slot-gem-diligence" data-gem="diligence">
+          <div class="gem-symbol grayscale">💎</div>
+          <div class="gem-name">성실 보석</div>
+        </div>
+        <!-- Gem 3 -->
+        <div class="gem-slot" id="slot-gem-happiness" data-gem="happiness">
+          <div class="gem-symbol grayscale">❤️</div>
+          <div class="gem-name">행복 보석</div>
+        </div>
+        <!-- Gem 4 -->
+        <div class="gem-slot" id="slot-gem-wisdom" data-gem="wisdom">
+          <div class="gem-symbol grayscale">🤖</div>
+          <div class="gem-name">지혜 보석</div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Name Input Modal before receiving certificate -->
+  <div id="name-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-emoji">🏆</div>
+      <h3>도덕 탐험왕 인증서 발급</h3>
+      <p>보석 4개를 모두 수집하셨습니다! 인증서에 인쇄될 멋진 대원님의 이름을 가르쳐주세요.</p>
+      <div class="form-group">
+        <input type="text" id="input-explorer-name" placeholder="탐험대원 이름 입력" maxlength="8">
+      </div>
+      <div class="modal-actions">
+        <button id="btn-submit-name" class="btn btn-success btn-large">인증서 수령하기 🎉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate View (Full page overlay to hide everything else on print) -->
+  <div id="screen-certificate" class="certificate-fullscreen-overlay">
+    <div class="cert-controls">
+      <button id="btn-cert-print" class="btn btn-primary">🖨️ 인쇄하기</button>
+      <button id="btn-cert-download" class="btn btn-secondary">💾 이미지 저장 (캡처)</button>
+      <button id="btn-cert-close" class="btn btn-outline">지도보기</button>
+    </div>
+    
+    <div class="cert-outer-border" id="printable-certificate">
+      <div class="cert-inner-border">
+        <!-- Top Crown Decor -->
+        <div class="cert-crown">👑</div>
+        
+        <h1 class="cert-title">도덕 탐험왕 인증서</h1>
+        
+        <div class="cert-recipient">
+          성명: <span id="cert-name-display">도덕대장</span>
+        </div>
+        
+        <div class="cert-body">
+          위 사람은 <strong>「도덕 탐험대! 4개의 마음 보석을 찾아라」</strong>의 모든 험난한 미션을 훌륭하게 완수하여, 마음속에 고귀한 4가지 가치인 <span class="cert-highlight">자신감(🌟)</span>, <span class="cert-highlight">성실(💎)</span>, <span class="cert-highlight">행복(❤️)</span>, <span class="cert-highlight">지혜(🤖)</span> 보석을 가득 채웠습니다.
+          <br><br>
+          이에 일상 속에서도 늘 올바른 도덕심을 실천하는 자랑스러운 <strong>도덕 탐험왕</strong>으로 임명하며 본 인증서를 수여합니다.
+        </div>
+        
+        <!-- Gem Icons Visualized in Certificate -->
+        <div class="cert-gems-row">
+          <div class="cert-gem-item">
+            <span class="cert-gem-emoji">🌟</span>
+            <span>자신감</span>
+          </div>
+          <div class="cert-gem-item">
+            <span class="cert-gem-emoji">💎</span>
+            <span>성실함</span>
+          </div>
+          <div class="cert-gem-item">
+            <span class="cert-gem-emoji">❤️</span>
+            <span>행복함</span>
+          </div>
+          <div class="cert-gem-item">
+            <span class="cert-gem-emoji">🤖</span>
+            <span>지혜로움</span>
+          </div>
+        </div>
+
+        <div class="cert-date" id="cert-date-display">
+          2026년 7월 7일
+        </div>
+        
+        <div class="cert-signature-section">
+          <div class="cert-signature-title">도덕 탐험 교육 본부</div>
+          <div class="cert-stamp-area">
+            도덕탐험대장
+            <div class="cert-stamp">도덕<br>인증</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
